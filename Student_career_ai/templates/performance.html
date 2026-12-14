@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Performance Analytics | EduCareer AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .performance-intro {
+            background: linear-gradient(120deg, #292744, #51468e);
+            color: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin: 25px 0;
+        }
+
+        .performance-intro h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .performance-intro p {
+            color: #ddd9f7;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .performance-form-section {
+            background: white;
+            border: 1px solid #e9eaf1;
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .performance-form-section h2 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .section-description {
+            color: #85899e;
+            font-size: 11px;
+            margin-bottom: 18px;
+        }
+
+        .student-mode {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .student-mode button {
+            padding: 10px 15px;
+            border-radius: 7px;
+            border: 1px solid #e5e1ff;
+            background: white;
+            color: #6858e8;
+            font-size: 11px;
+        }
+
+        .student-mode button.active {
+            background: #6858e8;
+            color: white;
+        }
+
+        .subject-row {
+            display: grid;
+            grid-template-columns: 1fr 150px 40px;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .subject-row input {
+            margin: 0;
+        }
+
+        .remove-subject {
+            height: 40px;
+            border: none;
+            border-radius: 7px;
+            background: #fff0f1;
+            color: #d45565;
+            font-size: 18px;
+        }
+
+        .add-subject-btn {
+            border: 1px solid #e5e1ff;
+            background: #f8f7ff;
+            color: #6858e8;
+            padding: 10px 14px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .performance-result {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .performance-score-card {
+            background: #f4f2ff;
+            border-radius: 13px;
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .performance-score-circle {
+            width: 115px;
+            height: 115px;
+            border: 9px solid #6858e8;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .performance-score-circle strong {
+            color: #5142cb;
+            font-size: 27px;
+        }
+
+        .performance-score-circle span {
+            font-size: 10px;
+            color: #85899e;
+        }
+
+        .performance-score-info h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .performance-score-info p {
+            font-size: 12px;
+            line-height: 1.8;
+            color: #62647a;
+        }
+
+        .performance-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .performance-summary-card {
+            padding: 18px;
+            background: white;
+            border: 1px solid #e9eaf1;
+            border-radius: 10px;
+        }
+
+        .performance-summary-card strong {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .performance-summary-card span {
+            font-size: 10px;
+            color: #85899e;
+        }
+
+        .performance-analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .performance-analysis-card {
+            background: white;
+            border: 1px solid #e9eaf1;
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .performance-analysis-card h3 {
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .performance-list {
+            padding-left: 20px;
+            color: #62647a;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .performance-badge {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #e8e5ff;
+            color: #5142cb;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .performance-badge.warning {
+            background: #fff0e2;
+            color: #b96b1b;
+        }
+
+        .performance-badge.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .subject-result-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #eeeef3;
+        }
+
+        .subject-result-row:last-child {
+            border-bottom: none;
+        }
+
+        .subject-result-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .subject-progress {
+            height: 8px;
+            background: #e9eaf1;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .subject-progress-fill {
+            height: 100%;
+            background: #6858e8;
+            border-radius: 20px;
+        }
+
+        .trend-positive {
+            color: #20976a;
+            font-weight: 700;
+        }
+
+        .trend-negative {
+            color: #d45565;
+            font-weight: 700;
+        }
+
+        .trend-neutral {
+            color: #6858e8;
+            font-weight: 700;
+        }
+
+        .history-table {
+            width: 100%;
+            min-width: 500px;
+        }
+
+        .performance-disclaimer {
+            background: #f8f7ff;
+            border-left: 4px solid #6858e8;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 10px;
+            color: #62647a;
+            line-height: 1.8;
+            margin-top: 20px;
+        }
+
+        .performance-loading {
+            display: none;
+            background: #f4f2ff;
+            color: #5142cb;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        .performance-error {
+            display: none;
+            background: #fef2f2;
+            color: #b91c1c;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        @media(max-width: 650px) {
+            .performance-score-card {
+                grid-template-columns: 1fr;
+                justify-items: center;
+                text-align: center;
+            }
+
+            .performance-summary-grid,
+            .performance-analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .subject-row {
+                grid-template-columns: 1fr 90px 35px;
+                gap: 6px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <a href="/dashboard" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <div class="page-heading">
+
+        <div class="feature-icon orange">▥</div>
+
+        <h1>Student Performance Analytics</h1>
+
+        <p>
+            Analyze academic performance, identify improvement areas
+            and track student progress over time.
+        </p>
+
+    </div>
+
+
+    <!-- INTRODUCTION -->
+
+    <div class="performance-intro">
+
+        <h2>Academic Performance Intelligence</h2>
+
+        <p>
+            Understand student performance through overall marks,
+            attendance, subject-wise analysis and historical assessments.
+            Get useful suggestions to support academic improvement.
+        </p>
+
+    </div>
+
+
+    <!-- PERFORMANCE INPUT FORM -->
+
+    <form id="performanceForm">
+
+        <!-- STUDENT DETAILS -->
+
+        <div class="performance-form-section">
+
+            <h2>01. Student Information</h2>
+
+            <p class="section-description">
+                Select a registered student or enter a name manually.
+            </p>
+
+            <div class="student-mode">
+
+                <button type="button"
+                        id="existingStudentBtn"
+                        class="active">
+                    Registered Student
+                </button>
+
+                <button type="button"
+                        id="manualStudentBtn">
+                    Manual Entry
+                </button>
+
+            </div>
+
+            <div id="existingStudentSection">
+
+                <label for="performanceStudent">
+                    Select Student
+                </label>
+
+                <select id="performanceStudent">
+
+                    <option value="">
+                        Loading students...
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div id="manualStudentSection" style="display:none;">
+
+                <label for="performanceName">
+                    Student Name
+                </label>
+
+                <input
+                    type="text"
+                    id="performanceName"
+                    placeholder="Enter student name"
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- OVERALL PERFORMANCE -->
+
+        <div class="performance-form-section">
+
+            <h2>02. Overall Academic Performance</h2>
+
+            <p class="section-description">
+                Enter the student's overall academic marks and attendance.
+            </p>
+
+            <div class="form-grid">
+
+                <div>
+
+                    <label for="performanceMarks">
+                        Overall Marks (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="performanceMarks"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        placeholder="Example: 85"
+                        required
+                    >
+
+                </div>
+
+                <div>
+
+                    <label for="performanceAttendance">
+                        Attendance (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="performanceAttendance"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        placeholder="Example: 90"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SUBJECT ANALYSIS -->
+
+        <div class="performance-form-section">
+
+            <h2>03. Subject-wise Performance</h2>
+
+            <p class="section-description">
+                Add subjects and their marks to identify academic strengths
+                and areas requiring improvement.
+            </p>
+
+            <div id="subjectContainer">
+
+                <div class="subject-row">
+
+                    <input
+                        type="text"
+                        class="subject-name"
+                        placeholder="Subject name"
+                    >
+
+                    <input
+                        type="number"
+                        class="subject-marks"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        placeholder="Marks (%)"
+                    >
+
+                    <button
+                        type="button"
+                        class="remove-subject"
+                        disabled
+                        aria-label="Remove subject">
+                        ×
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                id="addSubjectBtn"
+                class="add-subject-btn">
+
+                + Add Another Subject
+
+            </button>
+
+        </div>
+
+
+        <!-- SUBMIT -->
+
+        <div class="performance-form-section">
+
+            <h2>04. Generate Performance Report</h2>
+
+            <p class="section-description">
+                Generate an academic report and save the assessment
+                to the student's performance history.
+            </p>
+
+            <button type="submit" class="primary-btn" id="analyzePerformanceBtn">
+
+                Analyze Performance →
+
+            </button>
+
+            <div id="performanceLoading" class="performance-loading">
+                Analyzing academic performance...
+            </div>
+
+            <div id="performanceError" class="performance-error"></div>
+
+        </div>
+
+    </form>
+
+
+    <!-- RESULTS -->
+
+    <div id="performanceResult" class="performance-result">
+
+        <div class="performance-form-section">
+
+            <h2>Performance Analysis Report</h2>
+
+            <p class="section-description" id="reportStudentName"></p>
+
+
+            <!-- MAIN SCORE -->
+
+            <div class="performance-score-card">
+
+                <div class="performance-score-circle">
+
+                    <strong id="performanceScore">0</strong>
+
+                    <span>Overall Score</span>
+
+                </div>
+
+                <div class="performance-score-info">
+
+                    <h2 id="performanceLevel">-</h2>
+
+                    <p id="performanceSuggestion"></p>
+
+                    <p style="margin-top:10px;">
+                        Academic Support Status:
+                        <span id="performanceSupportStatus"
+                              class="performance-badge">
+                        </span>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- SUMMARY -->
+
+            <div class="performance-summary-grid">
+
+                <div class="performance-summary-card">
+
+                    <strong id="resultMarks">0%</strong>
+
+                    <span>Overall Marks</span>
+
+                </div>
+
+                <div class="performance-summary-card">
+
+                    <strong id="resultAttendance">0%</strong>
+
+                    <span>Attendance</span>
+
+                </div>
+
+                <div class="performance-summary-card">
+
+                    <strong id="resultSubjectAverage">N/A</strong>
+
+                    <span>Subject Average</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- TREND -->
+
+            <div class="performance-analysis-card">
+
+                <h3>Performance Trend</h3>
+
+                <p id="performanceTrend">
+                    No previous assessment available.
+                </p>
+
+            </div>
+
+
+            <!-- SUBJECT DETAILS -->
+
+            <div class="performance-analysis-grid">
+
+                <div class="performance-analysis-card">
+
+                    <h3>Subject-wise Analysis</h3>
+
+                    <div id="subjectAnalysisResult"></div>
+
+                </div>
+
+
+                <div class="performance-analysis-card">
+
+                    <h3>Academic Highlights</h3>
+
+                    <p>
+                        Strongest Subject:
+                        <strong id="strongestSubject">N/A</strong>
+                    </p>
+
+                    <br>
+
+                    <p>
+                        Subject Requiring Attention:
+                        <strong id="weakestSubject">N/A</strong>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- STRENGTHS AND IMPROVEMENTS -->
+
+            <div class="performance-analysis-grid">
+
+                <div class="performance-analysis-card">
+
+                    <h3>Academic Strengths</h3>
+
+                    <ul id="performanceStrengths"
+                        class="performance-list">
+                    </ul>
+
+                </div>
+
+                <div class="performance-analysis-card">
+
+                    <h3>Improvement Suggestions</h3>
+
+                    <ul id="performanceImprovements"
+                        class="performance-list">
+                    </ul>
+
+                </div>
+
+            </div>
+
+
+            <!-- SUPPORT ALERTS -->
+
+            <div class="performance-analysis-card">
+
+                <h3>Academic Support Alerts</h3>
+
+                <ul id="performanceRiskReasons"
+                    class="performance-list">
+                </ul>
+
+            </div>
+
+
+            <!-- HISTORY -->
+
+            <div class="performance-analysis-card">
+
+                <h3>Previous Performance History</h3>
+
+                <div class="table-responsive">
+
+                    <table class="history-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Marks</th>
+                                <th>Attendance</th>
+                                <th>Score</th>
+                                <th>Level</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="performanceHistoryBody">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <div class="performance-disclaimer" id="performanceDisclaimer">
+
+                This is an indicative, rule-based academic assessment.
+                It is not a validated machine-learning prediction
+                or a substitute for professional academic guidance.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/performance.js') }}"></script>
+
+</body>
+</html>

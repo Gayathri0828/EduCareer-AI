@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Resume Analyzer | EduCareer AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .resume-hero {
+            margin: 25px 0;
+        }
+
+        .resume-upload-card,
+        .resume-result-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+        }
+
+        .resume-upload-card label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: 600;
+        }
+
+        .resume-upload-card select,
+        .resume-upload-card input[type="file"] {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce3ec;
+            border-radius: 9px;
+            background: #fff;
+        }
+
+        .resume-upload-card button {
+            margin-top: 20px;
+        }
+
+        .resume-help {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .resume-loading {
+            display: none;
+            margin: 20px 0;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .resume-error {
+            color: #b91c1c;
+            background: #fef2f2;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 18px;
+        }
+
+        .resume-results {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .resume-score-panel {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            align-items: center;
+            gap: 25px;
+            padding: 25px;
+            background: #f0fdf4;
+            border-radius: 14px;
+            margin-bottom: 22px;
+        }
+
+        .resume-score-circle {
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
+            background: white;
+            border: 9px solid #22c55e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .resume-score-circle strong {
+            font-size: 30px;
+            color: #166534;
+        }
+
+        .resume-score-circle span {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .resume-score-info h2 {
+            margin-bottom: 8px;
+        }
+
+        .resume-score-info p {
+            color: #475569;
+        }
+
+        .resume-analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .resume-section {
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            min-width: 0;
+        }
+
+        .resume-section h3 {
+            margin-bottom: 14px;
+            font-size: 17px;
+        }
+
+        .resume-section p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .resume-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .resume-tag {
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .resume-tag.missing {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .resume-tag.neutral {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .resume-metric {
+            margin-bottom: 17px;
+        }
+
+        .resume-metric-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 7px;
+            font-size: 13px;
+        }
+
+        .resume-progress {
+            height: 9px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .resume-progress-fill {
+            height: 100%;
+            background: #16a34a;
+            border-radius: 20px;
+        }
+
+        .resume-list {
+            padding-left: 20px;
+            line-height: 1.8;
+            color: #475569;
+        }
+
+        .resume-list li {
+            margin-bottom: 8px;
+        }
+
+        .resume-disclaimer {
+            margin-top: 20px;
+            padding: 14px;
+            background: #f8fafc;
+            border-left: 4px solid #64748b;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .resume-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .resume-summary-item {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .resume-summary-item strong {
+            display: block;
+            font-size: 23px;
+            margin-bottom: 5px;
+        }
+
+        .resume-summary-item span {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media(max-width: 650px) {
+            .resume-analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .resume-score-panel {
+                grid-template-columns: 1fr;
+                text-align: center;
+                justify-items: center;
+            }
+
+            .resume-summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <a href="/dashboard" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <div class="page-heading resume-hero">
+        <div class="feature-icon green">▤</div>
+
+        <h1>Advanced Resume Analyzer</h1>
+
+        <p>
+            Evaluate your resume, discover relevant skills,
+            identify gaps, and receive actionable improvement suggestions.
+        </p>
+    </div>
+
+    <!-- UPLOAD SECTION -->
+
+    <div class="resume-upload-card">
+
+        <h2>Upload Your Resume</h2>
+
+        <p>
+            Select your target career and upload your resume
+            for a detailed analysis.
+        </p>
+
+        <form id="resumeForm" enctype="multipart/form-data">
+
+            <label for="resumeRole">
+                Select Target Job Role
+            </label>
+
+            <select name="role" id="resumeRole" required>
+
+                <option>Python Developer</option>
+                <option>AI / ML Engineer</option>
+                <option>Data Analyst</option>
+                <option>Frontend Developer</option>
+                <option>Backend Developer</option>
+                <option>Java Developer</option>
+                <option>Cloud Engineer</option>
+                <option>Cybersecurity Analyst</option>
+                <option>Database Developer</option>
+                <option>QA / Automation Tester</option>
+
+            </select>
+
+            <label for="resumeFile">
+                Upload Resume
+            </label>
+
+            <input
+                type="file"
+                name="resume"
+                id="resumeFile"
+                accept=".pdf,.txt"
+                required
+            >
+
+            <p class="resume-help">
+                Supported formats: PDF and TXT. Maximum file size: 5 MB.
+            </p>
+
+            <button type="submit" class="primary-btn">
+                Analyze My Resume →
+            </button>
+
+        </form>
+
+        <div id="resumeLoading" class="resume-loading">
+            Analyzing your resume. Please wait...
+        </div>
+
+        <div id="resumeError" role="alert"></div>
+
+    </div>
+
+    <!-- RESULTS SECTION -->
+
+    <div id="resumeResults" class="resume-results">
+
+        <div class="resume-result-card">
+
+            <h2>Resume Analysis Report</h2>
+
+            <p id="resumeRoleText"></p>
+
+            <div class="resume-score-panel">
+
+                <div class="resume-score-circle">
+                    <strong id="resumeScore">0%</strong>
+                    <span>Overall score</span>
+                </div>
+
+                <div class="resume-score-info">
+                    <h2 id="resumeScoreLabel">Analysis Complete</h2>
+
+                    <p id="resumeScoreDescription">
+                        Your resume analysis is ready.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- QUICK SUMMARY -->
+
+            <div class="resume-summary-grid">
+
+                <div class="resume-summary-item">
+                    <strong id="resumeWordCount">0</strong>
+                    <span>Words detected</span>
+                </div>
+
+                <div class="resume-summary-item">
+                    <strong id="resumeMatchedCount">0</strong>
+                    <span>Relevant skills matched</span>
+                </div>
+
+                <div class="resume-summary-item">
+                    <strong id="resumeSectionCount">0</strong>
+                    <span>Sections detected</span>
+                </div>
+
+            </div>
+
+            <!-- SCORE BREAKDOWN -->
+
+            <div class="resume-section">
+
+                <h3>Score Breakdown</h3>
+
+                <div id="resumeScoreBreakdown"></div>
+
+            </div>
+
+        </div>
+
+        <div class="resume-analysis-grid">
+
+            <!-- MATCHED SKILLS -->
+
+            <div class="resume-section">
+
+                <h3>✓ Matched Skills</h3>
+
+                <div id="resumeMatchedSkills" class="resume-tags"></div>
+
+            </div>
+
+            <!-- MISSING SKILLS -->
+
+            <div class="resume-section">
+
+                <h3>! Skills to Consider</h3>
+
+                <div id="resumeMissingSkills" class="resume-tags"></div>
+
+            </div>
+
+            <!-- EXTRACTED SKILLS -->
+
+            <div class="resume-section">
+
+                <h3>Detected Technical Skills</h3>
+
+                <div id="resumeExtractedSkills" class="resume-tags"></div>
+
+            </div>
+
+            <!-- RESUME SECTIONS -->
+
+            <div class="resume-section">
+
+                <h3>Resume Sections</h3>
+
+                <div id="resumeDetectedSections" class="resume-tags"></div>
+
+                <p id="resumeMissingSectionsText"></p>
+
+            </div>
+
+        </div>
+
+        <!-- STRENGTHS -->
+
+        <div class="resume-result-card">
+
+            <h3>Resume Strengths</h3>
+
+            <ul id="resumeStrengths" class="resume-list"></ul>
+
+        </div>
+
+        <!-- IMPROVEMENTS -->
+
+        <div class="resume-result-card">
+
+            <h3>Improvement Suggestions</h3>
+
+            <ul id="resumeSuggestions" class="resume-list"></ul>
+
+        </div>
+
+        <!-- DISCLAIMER -->
+
+        <div class="resume-disclaimer" id="resumeNote"></div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/resume.js') }}"></script>
+
+</body>
+</html>

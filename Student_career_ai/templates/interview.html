@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Interview Preparation | EduCareerAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .interview-container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .interview-config {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .interview-btn {
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .interview-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .stat-box h2 {
+            color: #6858e8;
+            margin: 0 0 6px;
+        }
+
+        .stat-box p {
+            color: #777;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .practice-panel {
+            display: none;
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            margin-top: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .practice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .question-card {
+            border: 1px solid #eee;
+            border-radius: 14px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .question-number {
+            color: #6858e8;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .question-text {
+            font-size: 21px;
+            line-height: 1.5;
+            margin: 15px 0;
+            color: #222;
+        }
+
+        .question-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .meta-tag {
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #f1efff;
+            color: #6858e8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .guidance-box {
+            background: #f8f7ff;
+            padding: 17px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .guidance-box h4 {
+            color: #6858e8;
+            margin: 0 0 8px;
+        }
+
+        .answer-area {
+            width: 100%;
+            min-height: 130px;
+            resize: vertical;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 18px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .practice-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .practice-actions button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .secondary-btn {
+            background: #eee;
+            color: #333;
+        }
+
+        .complete-btn {
+            background: #6858e8;
+            color: white;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 9px;
+            background: #eee;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #6858e8;
+            transition: width 0.3s;
+        }
+
+        .question-list {
+            margin-top: 25px;
+        }
+
+        .topic-heading {
+            color: #6858e8;
+            margin: 22px 0 12px;
+            font-size: 17px;
+        }
+
+        .question-list-item {
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 9px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 1px solid #eee;
+            line-height: 1.5;
+        }
+
+        .question-list-item:hover {
+            border-color: #6858e8;
+        }
+
+        .question-list-item.completed {
+            border-color: #55a878;
+            background: #f0faf4;
+        }
+
+        .question-list-item small {
+            display: block;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .completion-message {
+            display: none;
+            background: #f0faf4;
+            border: 1px solid #b8e3c8;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            color: #246b42;
+        }
+
+        .empty-message {
+            color: #777;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .disclaimer {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 650px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .interview-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .interview-config,
+            .practice-panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container interview-container">
+
+    <a href="/dashboard" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <div class="page-heading">
+        <div class="feature-icon violet">◉</div>
+
+        <h1>AI Interview Preparation Assistant</h1>
+
+        <p>
+            Practice role-based interview questions, improve your
+            technical knowledge and prepare for your career.
+        </p>
+    </div>
+
+    <!-- CONFIGURATION -->
+
+    <div class="interview-config">
+
+        <h2>Choose Your Interview Track</h2>
+
+        <p>
+            Customize your preparation based on your target role
+            and experience level.
+        </p>
+
+        <div class="filter-grid">
+
+            <div class="filter-group">
+
+                <label for="interviewRole">
+                    Select Job Role or Domain
+                </label>
+
+                <select id="interviewRole">
+
+                    <optgroup label="Software Development">
+                        <option>Python Developer</option>
+                        <option>Java Developer</option>
+                        <option>C / C++ Developer</option>
+                        <option>Backend Developer</option>
+                        <option>Frontend Developer</option>
+                    </optgroup>
+
+                    <optgroup label="Web and Data">
+                        <option>Data Analyst</option>
+                        <option>AI / ML Engineer</option>
+                        <option>Data Structures and Algorithms</option>
+                        <option>SQL / DBMS Developer</option>
+                    </optgroup>
+
+                    <optgroup label="Cloud and Security">
+                        <option>Cloud Engineer</option>
+                        <option>DevOps Engineer</option>
+                        <option>Cybersecurity Analyst</option>
+                        <option>Networking Engineer</option>
+                    </optgroup>
+
+                    <optgroup label="Other Technology Careers">
+                        <option>Mobile App Developer</option>
+                        <option>QA / Automation Tester</option>
+                        <option>UI / UX Designer</option>
+                        <option>Quantum Computing</option>
+                    </optgroup>
+
+                    <optgroup label="General Preparation">
+                        <option>HR and Behavioral Interview</option>
+                    </optgroup>
+
+                </select>
+
+            </div>
+
+            <div class="filter-group">
+
+                <label for="difficulty">
+                    Difficulty Level
+                </label>
+
+                <select id="difficulty">
+                    <option value="All">All Levels</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+
+            </div>
+
+            <div class="filter-group">
+
+                <label for="category">
+                    Question Category
+                </label>
+
+                <select id="category">
+                    <option value="All">All Categories</option>
+                    <option value="Technical">Technical</option>
+                    <option value="Coding">Coding</option>
+                    <option value="HR & Behavioral">HR & Behavioral</option>
+                </select>
+
+            </div>
+
+            <div class="filter-group">
+
+                <label for="questionLimit">
+                    Number of Questions
+                </label>
+
+                <select id="questionLimit">
+                    <option value="0">All Available Questions</option>
+                    <option value="5">5 Questions</option>
+                    <option value="10">10 Questions</option>
+                    <option value="15">15 Questions</option>
+                    <option value="20">20 Questions</option>
+                </select>
+
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            class="primary-btn interview-btn"
+            id="generateBtn"
+            onclick="generateInterview()">
+
+            Generate Interview Questions →
+
+        </button>
+
+        <p id="errorMessage"
+           style="color:#d9534f; margin-top:15px;">
+        </p>
+
+    </div>
+
+    <!-- INTERVIEW STATISTICS -->
+
+    <div class="interview-stats" id="interviewStats"
+         style="display:none;">
+
+        <div class="stat-box">
+            <h2 id="totalQuestions">0</h2>
+            <p>Total Questions</p>
+        </div>
+
+        <div class="stat-box">
+            <h2 id="completedQuestions">0</h2>
+            <p>Completed Questions</p>
+        </div>
+
+        <div class="stat-box">
+            <h2 id="remainingQuestions">0</h2>
+            <p>Remaining Questions</p>
+        </div>
+
+    </div>
+
+    <!-- PRACTICE SECTION -->
+
+    <div class="practice-panel" id="practicePanel">
+
+        <div class="practice-header">
+
+            <div>
+                <h2 id="selectedRoleTitle">
+                    Interview Practice
+                </h2>
+
+                <p id="topicInformation">
+                    Prepare one question at a time.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="secondary-btn"
+                onclick="resetInterview()">
+
+                Reset Practice
+
+            </button>
+
+        </div>
+
+        <p id="progressText">Question 0 of 0</p>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-card">
+
+            <div class="question-meta">
+
+                <span class="meta-tag" id="difficultyTag">
+                    Difficulty
+                </span>
+
+                <span class="meta-tag" id="categoryTag">
+                    Category
+                </span>
+
+            </div>
+
+            <div class="question-number" id="questionNumber">
+                QUESTION 1
+            </div>
+
+            <h3 class="question-text" id="questionText">
+                Your interview question will appear here.
+            </h3>
+
+            <p id="questionTopic"></p>
+
+            <div class="guidance-box">
+
+                <h4>Preparation Guidance</h4>
+
+                <p id="answerGuidance">
+                    Guidance will appear here.
+                </p>
+
+            </div>
+
+            <label for="answerInput">
+                Your Practice Answer
+            </label>
+
+            <textarea
+                id="answerInput"
+                class="answer-area"
+                placeholder="Write your answer here...">
+            </textarea>
+
+            <p id="answerStatus"
+               style="font-size:13px; color:#777;">
+            </p>
+
+            <div class="practice-actions">
+
+                <button
+                    type="button"
+                    class="secondary-btn"
+                    id="previousBtn"
+                    onclick="previousQuestion()">
+
+                    ← Previous
+
+                </button>
+
+                <button
+                    type="button"
+                    class="complete-btn"
+                    id="markCompleteBtn"
+                    onclick="toggleComplete()">
+
+                    Mark as Completed
+
+                </button>
+
+                <button
+                    type="button"
+                    class="complete-btn"
+                    id="nextBtn"
+                    onclick="nextQuestion()">
+
+                    Next →
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- COMPLETION -->
+
+        <div class="completion-message" id="completionMessage">
+
+            <h3>Preparation Session Completed!</h3>
+
+            <p id="completionSummary"></p>
+
+            <p>
+                Keep practising to improve your interview confidence.
+            </p>
+
+        </div>
+
+        <!-- QUESTION LIST -->
+
+        <div class="question-list">
+
+            <h3>All Interview Questions</h3>
+
+            <div id="questionList"></div>
+
+        </div>
+
+        <p class="disclaimer">
+            Note: Difficulty levels and preparation guidance are
+            approximate, rule-based suggestions. They are not
+            professional interview evaluations.
+        </p>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+
+</body>
+</html>

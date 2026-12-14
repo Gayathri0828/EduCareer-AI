@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management | EduCareer AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .student-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .student-stat {
+            background: white;
+            border: 1px solid #e8e8f0;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .student-stat p {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .student-stat h2 {
+            font-size: 27px;
+            color: #6858e8;
+            margin: 0;
+        }
+
+        .student-tools {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .student-tools input,
+        .student-tools select {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            background: white;
+        }
+
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .student-table th,
+        .student-table td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .student-table th {
+            color: #777;
+            font-weight: 600;
+        }
+
+        .student-table td {
+            color: #333;
+        }
+
+        .student-name {
+            font-weight: 600;
+        }
+
+        .student-email {
+            color: #888;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-good {
+            background: #e5f8ed;
+            color: #16834a;
+        }
+
+        .status-attention {
+            background: #fff2dc;
+            color: #a66b00;
+        }
+
+        .status-risk {
+            background: #ffe8e8;
+            color: #c03939;
+        }
+
+        .student-action {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 2px;
+        }
+
+        .edit-action {
+            background: #eeeaff;
+            color: #6858e8;
+        }
+
+        .delete-action {
+            background: #fff0f0;
+            color: #d34d5b;
+        }
+
+        .student-message {
+            display: none;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .student-message.success {
+            display: block;
+            background: #e8f8ee;
+            color: #187443;
+        }
+
+        .student-message.error {
+            display: block;
+            background: #fff0f0;
+            color: #b83232;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 20, 40, 0.55);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .student-modal {
+            background: white;
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-close {
+            border: none;
+            background: #f2f2f7;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .student-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .student-form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .student-form-grid label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .student-form-grid input,
+        .student-form-grid select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px;
+            color: #888;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        @media (max-width: 850px) {
+            .student-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .student-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .student-stat {
+                padding: 14px;
+            }
+
+            .student-stat h2 {
+                font-size: 22px;
+            }
+
+            .student-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .student-form-grid .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+    <div class="page-heading">
+        <h1>Student Management</h1>
+        <p>Manage and maintain student academic information.</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="student-stats">
+
+        <div class="student-stat">
+            <p>Total Students</p>
+            <h2 id="totalStudents">0</h2>
+        </div>
+
+        <div class="student-stat">
+            <p>Average Marks</p>
+            <h2 id="averageMarks">0%</h2>
+        </div>
+
+        <div class="student-stat">
+            <p>Departments</p>
+            <h2 id="totalDepartments">0</h2>
+        </div>
+
+        <div class="student-stat">
+            <p>Need Attention</p>
+            <h2 id="attentionStudents">0</h2>
+        </div>
+
+    </div>
+
+    <!-- Add Student Form -->
+    <div class="tool-card">
+
+        <h2>Add New Student</h2>
+
+        <div id="studentMessage" class="student-message"></div>
+
+        <form id="studentForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="studentName">Student Name</label>
+                    <input
+                        type="text"
+                        id="studentName"
+                        placeholder="Enter student name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="studentEmail">Email Address</label>
+                    <input
+                        type="email"
+                        id="studentEmail"
+                        placeholder="Enter email address"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="studentDepartment">Department</label>
+                    <input
+                        type="text"
+                        id="studentDepartment"
+                        placeholder="Example: CSE"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="studentYear">Academic Year</label>
+                    <select id="studentYear" required>
+                        <option value="">Select Year</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentMarks">Marks (%)</label>
+                    <input
+                        type="number"
+                        id="studentMarks"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        placeholder="Enter marks"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="studentAttendance">Attendance (%)</label>
+                    <input
+                        type="number"
+                        id="studentAttendance"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        placeholder="Enter attendance"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="studentSkills">Technical Skills</label>
+                    <input
+                        type="text"
+                        id="studentSkills"
+                        placeholder="Python, Java, SQL"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="studentInterests">Career Interests</label>
+                    <input
+                        type="text"
+                        id="studentInterests"
+                        placeholder="AI, Web Development"
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="primary-btn" id="addStudentBtn">
+                Add Student
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Student Records -->
+    <div class="tool-card" style="margin-top: 25px;">
+
+        <h2>Student Records</h2>
+        <p style="color: #888; font-size: 13px;">
+            View and manage registered student details.
+        </p>
+
+        <div class="student-tools">
+
+            <input
+                type="search"
+                id="studentSearch"
+                placeholder="Search by name or email..."
+            >
+
+            <select id="departmentFilter">
+                <option value="">All Departments</option>
+            </select>
+
+            <select id="yearFilter">
+                <option value="">All Academic Years</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+            </select>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="student-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Department</th>
+                        <th>Year</th>
+                        <th>Marks</th>
+                        <th>Attendance</th>
+                        <th>Academic Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentTableBody">
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            Loading student records...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p id="studentCount" style="color: #888; font-size: 12px; margin-top: 15px;">
+            Loading records...
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- Edit Student Modal -->
+<div class="modal-overlay" id="editModal">
+
+    <div class="student-modal">
+
+        <div class="modal-header">
+            <h2>Edit Student Details</h2>
+            <button type="button" class="modal-close" id="closeEditModal">
+                ×
+            </button>
+        </div>
+
+        <form id="editStudentForm">
+
+            <input type="hidden" id="editStudentId">
+
+            <div class="student-form-grid">
+
+                <div>
+                    <label for="editName">Student Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+
+                <div>
+                    <label for="editEmail">Email Address</label>
+                    <input type="email" id="editEmail">
+                </div>
+
+                <div>
+                    <label for="editDepartment">Department</label>
+                    <input type="text" id="editDepartment" required>
+                </div>
+
+                <div>
+                    <label for="editYear">Academic Year</label>
+                    <select id="editYear" required>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="editMarks">Marks (%)</label>
+                    <input type="number" id="editMarks" min="0" max="100" step="0.01" required>
+                </div>
+
+                <div>
+                    <label for="editAttendance">Attendance (%)</label>
+                    <input type="number" id="editAttendance" min="0" max="100" step="0.01" required>
+                </div>
+
+                <div>
+                    <label for="editSkills">Technical Skills</label>
+                    <input type="text" id="editSkills">
+                </div>
+
+                <div>
+                    <label for="editInterests">Career Interests</label>
+                    <input type="text" id="editInterests">
+                </div>
+
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 22px;">
+
+                <button type="submit" class="primary-btn" id="saveStudentBtn">
+                    Save Changes
+                </button>
+
+                <button type="button" class="student-action delete-action" id="cancelEdit">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/students.js') }}"></script>
+
+</body>
+</html>

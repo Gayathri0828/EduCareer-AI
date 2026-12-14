@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Intelligence | EduCareer AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .career-intro {
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .career-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .career-form textarea {
+            width: 100%;
+            min-height: 105px;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            resize: vertical;
+            font: inherit;
+        }
+
+        .career-form label {
+            font-weight: 600;
+            margin-bottom: -8px;
+        }
+
+        .career-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 9px;
+            display: none;
+        }
+
+        .career-error {
+            background: #fff0f0;
+            color: #b42318;
+        }
+
+        .career-loading {
+            background: #f0edff;
+            color: #5142cb;
+        }
+
+        .career-results {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .career-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin: 18px 0;
+        }
+
+        .career-stat {
+            background: #f5f3ff;
+            border-radius: 12px;
+            padding: 17px;
+            text-align: center;
+        }
+
+        .career-stat strong {
+            display: block;
+            font-size: 25px;
+            color: #5142cb;
+        }
+
+        .career-stat span {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .career-card {
+            border: 1px solid #e6e3f3;
+            border-radius: 13px;
+            padding: 20px;
+            margin: 17px 0;
+            background: white;
+        }
+
+        .career-card-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .career-card h3 {
+            margin: 0 0 6px;
+            color: #282443;
+        }
+
+        .career-category {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .career-score {
+            color: #5142cb;
+            font-size: 23px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .career-progress {
+            height: 9px;
+            background: #eceaf3;
+            border-radius: 20px;
+            margin: 14px 0;
+            overflow: hidden;
+        }
+
+        .career-progress-fill {
+            height: 100%;
+            background: #6858e8;
+            border-radius: 20px;
+        }
+
+        .career-readiness {
+            display: inline-block;
+            background: #f0edff;
+            color: #5142cb;
+            border-radius: 20px;
+            padding: 5px 11px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .career-explanation {
+            color: #666;
+            line-height: 1.6;
+            font-size: 14px;
+            margin: 13px 0;
+        }
+
+        .career-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .career-detail {
+            background: #f8f8fc;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .career-detail h4 {
+            margin: 0 0 10px;
+            color: #393451;
+        }
+
+        .career-detail ul {
+            padding-left: 19px;
+            margin: 0;
+        }
+
+        .career-detail li {
+            margin-bottom: 7px;
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .career-roadmap {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f5f3ff;
+            border-radius: 10px;
+        }
+
+        .career-roadmap h4 {
+            margin: 0 0 12px;
+        }
+
+        .roadmap-step {
+            display: flex;
+            gap: 12px;
+            margin: 11px 0;
+            align-items: flex-start;
+        }
+
+        .roadmap-number {
+            background: #6858e8;
+            color: white;
+            min-width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+        }
+
+        .roadmap-step p {
+            margin: 2px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .career-compare {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .career-compare table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        .career-compare th,
+        .career-compare td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .career-compare th {
+            background: #f5f3ff;
+        }
+
+        .career-disclaimer {
+            margin-top: 20px;
+            padding: 13px;
+            background: #fff8e8;
+            color: #765b20;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .career-empty {
+            padding: 18px;
+            text-align: center;
+            color: #666;
+        }
+
+        @media(max-width: 650px) {
+            .career-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .career-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .career-card-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-container">
+
+    <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+    <div class="page-heading">
+        <div class="feature-icon pink">◎</div>
+        <h1>Career Intelligence Engine</h1>
+        <p>Discover suitable career paths and identify the skills you can develop next.</p>
+    </div>
+
+    <div class="tool-card">
+        <h2>Discover Your Career Opportunities</h2>
+
+        <p class="career-intro">
+            Enter your current skills and career interests.
+            The system will compare your profile with available career paths.
+        </p>
+
+        <form id="careerForm" class="career-form">
+
+            <label for="careerSkills">Your Current Skills</label>
+
+            <textarea
+                id="careerSkills"
+                placeholder="Example: Python, SQL, HTML, CSS, JavaScript, Communication"
+            ></textarea>
+
+            <label for="careerInterests">Your Career Interests</label>
+
+            <textarea
+                id="careerInterests"
+                placeholder="Example: Artificial Intelligence, Data Science, Web Development"
+            ></textarea>
+
+            <button type="submit" class="primary-btn" id="careerSubmitBtn">
+                Find My Career Matches →
+            </button>
+
+        </form>
+
+        <div id="careerLoading" class="career-message career-loading">
+            Analyzing your skills and interests...
+        </div>
+
+        <div id="careerError" class="career-message career-error"></div>
+
+        <section id="careerResults" class="career-results">
+
+            <h2>Your Career Analysis</h2>
+
+            <div class="career-summary">
+                <div class="career-stat">
+                    <strong id="careerCount">0</strong>
+                    <span>Career Matches</span>
+                </div>
+
+                <div class="career-stat">
+                    <strong id="careerTopScore">0%</strong>
+                    <span>Top Match Score</span>
+                </div>
+
+                <div class="career-stat">
+                    <strong id="careerTopName">-</strong>
+                    <span>Top Recommended Career</span>
+                </div>
+            </div>
+
+            <h3>Recommended Career Paths</h3>
+
+            <div id="careerCards"></div>
+
+            <div class="career-compare">
+                <h3>Compare Your Top Careers</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Career</th>
+                            <th>Match Score</th>
+                            <th>Readiness</th>
+                            <th>Matched Keywords</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="careerCompareBody"></tbody>
+                </table>
+            </div>
+
+            <div class="career-disclaimer">
+                <strong>Note:</strong> These scores are indicative keyword-based
+                matching estimates. They do not measure actual job readiness,
+                guarantee employment, or replace professional career guidance.
+            </div>
+
+        </section>
+    </div>
+
+    <div class="tool-card">
+        <h2>Career Domains Available</h2>
+
+        <div class="form-grid">
+
+            <div>
+                <h3>Software Development</h3>
+                <p>Python, Java, C/C++, Backend and Full Stack.</p>
+            </div>
+
+            <div>
+                <h3>Artificial Intelligence</h3>
+                <p>AI, Machine Learning, Deep Learning and NLP.</p>
+            </div>
+
+            <div>
+                <h3>Data and Analytics</h3>
+                <p>Data Analyst, Data Scientist and Data Engineer.</p>
+            </div>
+
+            <div>
+                <h3>Cloud and DevOps</h3>
+                <p>Cloud Engineer, DevOps and Site Reliability.</p>
+            </div>
+
+            <div>
+                <h3>Cybersecurity</h3>
+                <p>Cybersecurity Analyst and Security Engineer.</p>
+            </div>
+
+            <div>
+                <h3>Mobile Development</h3>
+                <p>Android, iOS and Flutter Development.</p>
+            </div>
+
+            <div>
+                <h3>Software Testing</h3>
+                <p>QA, Manual Testing and Automation Testing.</p>
+            </div>
+
+            <div>
+                <h3>Emerging Technologies</h3>
+                <p>Quantum Computing, Robotics and IoT.</p>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/career.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | EduCareer AI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="logo">EduCareer<span>AI</span></div>
+
+    <p class="side-label">MAIN MENU</p>
+
+    <a class="side-link active" href="/dashboard">◫ Dashboard</a>
+    <a class="side-link" href="/students">♙ Students</a>
+
+    <p class="side-label">AI INTELLIGENCE</p>
+
+    <a class="side-link" href="/admission">✦ Admission Assistant</a>
+    <a class="side-link" href="/performance">▥ Performance Prediction</a>
+    <a class="side-link" href="/resume">▤ Resume Analyzer</a>
+    <a class="side-link" href="/career">◎ Career Recommendation</a>
+    <a class="side-link" href="/learning">⌁ Learning Path</a>
+    <a class="side-link" href="/interview">◉ Interview Preparation</a>
+
+    <div class="side-bottom">
+        <b>EduCareer AI</b>
+        <small>Intelligent Student Platform</small>
+    </div>
+
+</aside>
+
+<main class="main-content">
+
+    <header class="top-header">
+        <div>
+            <span class="eyebrow">EDUCATION INTELLIGENCE</span>
+            <h1>Dashboard</h1>
+        </div>
+
+        <a href="/" class="outline-btn">Home</a>
+    </header>
+
+    <section class="welcome-banner">
+        <div>
+            <span class="eyebrow light">WELCOME TO EDUCATION INTELLIGENCE</span>
+            <h2>Empowering Students.<br>Building Better Futures.</h2>
+            <p>
+                Manage academic performance, discover career opportunities
+                and create personalized learning experiences.
+            </p>
+            <a href="/career" class="primary-btn">Explore Careers →</a>
+        </div>
+        <div class="banner-symbol">✦</div>
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Students</span>
+            <h2>{{ total }}</h2>
+            <small>Registered student profiles</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Average Performance</span>
+            <h2>{{ average }}%</h2>
+            <small>Average recorded marks</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Students Requiring Attention</span>
+            <h2>{{ at_risk }}</h2>
+            <small>Based on marks and attendance thresholds</small>
+        </div>
+
+        <div class="stat-card">
+            <span>AI Modules</span>
+            <h2>07</h2>
+            <small>Available platform modules</small>
+        </div>
+
+    </section>
+
+    <div class="section-heading">
+        <h2>Explore AI Features</h2>
+        <p>Choose a service to get started.</p>
+    </div>
+
+    <section class="dashboard-grid">
+
+        <a href="/admission" class="dashboard-card">
+            <div class="feature-icon purple">✦</div>
+            <h3>AI Admission Assistant</h3>
+            <p>Get admission-related information and guidance.</p>
+            <span>Explore →</span>
+        </a>
+
+        <a href="/students" class="dashboard-card">
+            <div class="feature-icon blue">♙</div>
+            <h3>Smart Student Management</h3>
+            <p>Manage student profiles and academic records.</p>
+            <span>Explore →</span>
+        </a>
+
+        <a href="/performance" class="dashboard-card">
+            <div class="feature-icon orange">▥</div>
+            <h3>Performance Prediction</h3>
+            <p>Analyze marks and attendance indicators.</p>
+            <span>Explore →</span>
+        </a>
+
+        <a href="/resume" class="dashboard-card">
+            <div class="feature-icon green">▤</div>
+            <h3>AI Resume Analyzer</h3>
+            <p>Identify relevant skills and resume gaps.</p>
+            <span>Explore →</span>
+        </a>
+
+        <a href="/career" class="dashboard-card">
+            <div class="feature-icon pink">◎</div>
+            <h3>Career Recommendation</h3>
+            <p>Discover career options based on skills.</p>
+            <span>Explore →</span>
+        </a>
+
+        <a href="/learning" class="dashboard-card">
+            <div class="feature-icon cyan">⌁</div>
+            <h3>Learning Path Generator</h3>
+            <p>Create personalized learning roadmaps.</p>
+            <span>Explore →</span>
+        </a>
+
+        <a href="/interview" class="dashboard-card">
+            <div class="feature-icon violet">◉</div>
+            <h3>Interview Preparation</h3>
+            <p>Generate technical interview questions.</p>
+            <span>Explore →</span>
+        </a>
+
+    </section>
+
+    <footer>EduCareer AI © 2026 | Education & Career Intelligence</footer>
+
+</main>
+</div>
+
+</body>
+</html>
